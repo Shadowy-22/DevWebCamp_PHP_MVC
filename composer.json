@@ -1,6 +1,6 @@
 {
     "name": "juan/devwebcamp",
-    "description": "Proyecto PHP 8, MVC, SQL, BEM, SASS",
+    "description": "Conference platform with event management and PayPal payments",
     "type": "project",
     "autoload": {
         "psr-4": {
