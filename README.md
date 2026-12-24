@@ -1,82 +1,152 @@
 # DevWebCamp
 
-## Summary
-DevWebCamp is a full-stack project that leverages the MVC architecture, PHP, SASS, Active Record,
-and various JavaScript libraries, including PayPal integration. It serves as a versatile platform for
-hosting both in-person and virtual developer conferences and workshops. The system includes a robust
-CRUD system that empowers administrators to effortlessly manage events, speakers, and related
-content, with attendee registration streamlined through PayPal payments.
+**Website for a tech event with talks, workshops and paid passes.** Attendees choose a pass, pay with PayPal and book their talks. The organizers run everything from an admin panel.
 
-## Sections
-### Main Page
-Explore a comprehensive overview of the event on our Main Page, featuring highlights of conferences and workshops, introductions to speakers, and details about the event location and pricing.
+A practice project written in PHP without a framework, from the database to the screen.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/421ae492-39e9-4a63-a642-c90af31b79ec)
+> The interface is in Spanish.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/ffb64aaf-e933-47b3-9e32-e2153f4833e3)
+![Home page](docs/img/home.webp)
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/eef29328-ecd7-4235-ad7e-03c1a430fc11)
+*Screenshots use made-up test data.*
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/53181649-fcb2-4e5c-8bdb-72e333739ebb)
+## The attendee
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/b9e78745-586c-4f15-90ab-395277b137ce)
+| Schedule | Speakers |
+|---|---|
+| ![Schedule](docs/img/schedule.webp) | ![Speakers](docs/img/speakers.webp) |
 
+| Plans | Choosing talks and a gift | The pass |
+|---|---|---|
+| ![Plans](docs/img/plans.webp) | ![Choosing talks](docs/img/choose-events.webp) | ![Pass](docs/img/pass.webp) |
 
-### Purchasing a Ticket
-To acquire a ticket, users must first create an account on the platform.
+1. Creates an account and confirms it by email.
+2. Chooses a free, virtual or in-person pass. Paid passes go through PayPal.
+3. With an in-person pass, books up to five talks or workshops while there are seats left, and picks a gift.
+4. Gets a pass with its own code and a link to share it.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/4c7a87cf-0f36-4d56-b9e3-f963be5fa10a)
+## The organizer
 
-Once logged in, follow these steps to secure your ticket:
-1. **Choose Ticket Type:**
-   Select your preferred ticket type:
-   - Virtual Free Ticket
-   - Paid Options (Payment via PayPal)
+![Admin dashboard](docs/img/admin-dashboard.webp)
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/f9ca1897-75a4-4be2-beb1-1392e289d91f)
+| Talks and workshops | Editing an event |
+|---|---|
+| ![Events](docs/img/admin-events.webp) | ![Editing an event](docs/img/admin-edit-event.webp) |
 
+| Speakers | Gifts chosen |
+|---|---|
+| ![Speakers](docs/img/admin-speakers.webp) | ![Gifts](docs/img/admin-gifts.webp) |
 
-2. **Logging in**
-The user will have to log in to its Paypal account (if it haven't already) to continue with the checkout process.
+- Sees the latest sign-ups, the income, and the events with the most and the fewest seats left.
+- Manages speakers, with their photo and social networks, and events, with their day, time and seats.
+- Checks who signed up and how many gifts of each kind are needed.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/03f39ee8-234e-45d8-8f9c-fea344e44c2f)
+## Tech stack
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/ad34aedf-f32d-43d3-825c-37ad3e1906b6)
+- **Backend:** PHP 8, MySQL, PHPMailer, Intervention Image
+- **Frontend:** JavaScript, SASS, Swiper, Chart.js, Leaflet, Gulp and webpack
+- **Payments:** PayPal
 
+## How it is built
 
-**THE NEXT STEP IT'S ONLY FOR THE PRESENTIAL TICKET**
+- **MVC without a framework.** The router, the controllers and the data access with Active Record are part of the project.
+- **Payments are checked on the server.** The browser only sends the order number. The server asks PayPal whether it was paid and how much, and the amount decides the pass. The same payment cannot be used twice.
+- **No overbooking.** The database checks and takes the seat in a single step, so two people cannot get the last one. If any of the chosen talks is full, none is saved.
 
-3. **Select the Conferences or Workshop to assist and your gift**
-  
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/919be576-7b04-424a-b044-c103001cb774)
+### How a payment is checked
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/5df21ae0-2545-4cbb-bb55-0044b430cccb)
+```mermaid
+sequenceDiagram
+    actor A as Attendee
+    participant B as Browser
+    participant S as Server (PHP)
+    participant P as PayPal
+    participant D as MySQL
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/69cdc357-68c9-4df4-aa46-7ac36a284093)
+    A->>B: Pays for a pass
+    B->>P: Charges the order
+    P-->>B: Order number
+    B->>S: Sends only the order number
+    S->>P: Was it paid? How much?
+    P-->>S: Status and amount
+    alt Paid, and the amount matches a pass
+        S->>D: Saves the pass
+        S-->>B: Goes on to the next step
+    else Anything else
+        S-->>B: Rejected, no pass
+    end
+```
 
-And you are done! Now you have access to your ticket which can be shared with the unique URL.
+### Data model
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/4c56aa2c-fa64-473a-8ebb-43b595c4126c)
+```mermaid
+erDiagram
+    usuarios ||--o| registros : "signs up"
+    paquetes ||--o{ registros : "type of pass"
+    regalos |o--o{ registros : "chosen gift"
+    registros ||--o{ eventos_registros : books
+    eventos ||--o{ eventos_registros : "is booked in"
+    ponentes ||--o{ eventos : gives
+    categorias ||--o{ eventos : "talk or workshop"
+    dias ||--o{ eventos : day
+    horas ||--o{ eventos : time
+```
 
-### **ADMIN AREA**
+A sign-up (`registros`) joins one attendee with their pass, their gift and the events they booked.
 
-Admins are welcomed with a summary of the latest page activities, encompassing earnings, the most recent registered users, and other relevant metrics.
+## Security
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/f19c41af-e9f9-4490-90ee-d999cb615688)
+- Every query keeps the SQL and the user's data apart, which prevents SQL injection.
+- Every admin page checks the role before doing anything, and sign-up only accepts the fields of its form.
+- Passwords are stored hashed, and the links sent by email carry a random token that works only once.
+- Everything typed by a user is escaped before being shown, and uploaded photos are checked by content.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/01cfb959-36ef-4ef8-814b-eba35f40d9c7)
+## Run it locally
 
-They also have the ability to Create, Read, Edit, and Delete information pertaining to Speakers and Events.
+You need PHP 8.2 or later, Composer and MySQL 8. The compiled CSS and JavaScript are included, so Node.js is only needed to change them.
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/5126c245-7e1c-4fb4-b298-1446a9291432)
+1. Install the dependencies:
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/b0206d01-7203-4a1b-84ef-6ea3052b7608)
+   ```bash
+   composer install
+   ```
 
-![image](https://github.com/Shadowy-22/DevWebCamp_PHP_MVC/assets/119075581/e68fdf49-d30d-4373-96af-01afb181fef1)
+2. Create the database and load the sample data:
 
+   ```bash
+   mysql -u root -p --default-character-set=utf8mb4 -e "source database/schema.sql"
+   mysql -u root -p --default-character-set=utf8mb4 -e "source database/seed.sql"
+   ```
 
-## Contributing
+3. Copy `includes/.env.example` to `includes/.env` and fill in the database user and password. The rest is optional:
+   - **Email:** only needed to create accounts and recover passwords. It can come from a test inbox such as Mailtrap.
+   - **PayPal:** only needed to buy a pass. It comes from a sandbox app on developer.paypal.com.
 
-Contributions are welcome! If you find a bug or have suggestions for improvements, please open an issue or create a pull request.
+4. Start the server and open http://localhost:3000:
 
+   ```bash
+   php -S localhost:3000 -t public
+   ```
 
+## Try it
+
+The sample data includes these accounts, all with the password `demo1234`:
+
+| Account | Role |
+|---|---|
+| `admin@example.com` | Administrator |
+| `asistente@example.com` | Attendee without a pass |
+| `valeria@example.com` | Attendee with an in-person pass, talks not chosen yet |
+| `martina@example.com` | Attendee who already has everything |
+
+1. Look around the home page, the plans and the schedule without logging in.
+2. Log in as Valeria, choose up to five talks and a gift, and get the pass.
+3. Log in as the attendee without a pass and get the free one.
+4. Log in as the administrator to see the dashboard, and add or edit speakers and events.
+
+To change the styles or scripts, run `npm install` and `npm run dev`, which rebuilds them on every change.
+
+## Known limits
+
+- The payment check was tested with a simulated PayPal, not yet with a real sandbox account.
+- It has no automated tests yet.
