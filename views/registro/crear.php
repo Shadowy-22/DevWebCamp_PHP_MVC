@@ -53,7 +53,7 @@
     </div>
 </main>
 
-<script src="https://www.paypal.com/sdk/js?client-id=AUQml7gR83Y4K-8MH3MW7Y9fUcdax2qq5HTmQl8E65b4YseYswSdG33dvbxomal5gdzmsdJ_XnhYedjK&enable-funding=venmo&currency=USD" data-sdk-integration-source="button-factory"></script>
+<script src="https://www.paypal.com/sdk/js?client-id=<?php echo s($_ENV['PAYPAL_CLIENT_ID']); ?>&enable-funding=venmo&currency=USD" data-sdk-integration-source="button-factory"></script>
 
 <script>
     function initPayPalButton() {
@@ -79,8 +79,7 @@
             // console.log('Capture result', orderData, JSON.stringify(orderData, null, 2));
  
             const datos = new FormData();
-            datos.append('paquete_id', orderData.purchase_units[0].description);
-            datos.append('pago_id', orderData.purchase_units[0].payments.captures[0].id);
+            datos.append('orden_id', orderData.id);
             
             fetch('/finalizar-registro/pagar', {
                 method: 'POST',
@@ -90,6 +89,8 @@
             .then( resultado => {
               if(resultado.resultado) {
                 actions.redirect(resultado.host + '/finalizar-registro/conferencias');
+              } else {
+                alert('No pudimos comprobar el pago. Escríbenos con el número de orden: ' + orderData.id);
               }
             })
 
@@ -120,8 +121,7 @@
           return actions.order.capture().then(function(orderData) {
  
             const datos = new FormData();
-            datos.append('paquete_id', orderData.purchase_units[0].description);
-            datos.append('pago_id', orderData.purchase_units[0].payments.captures[0].id);
+            datos.append('orden_id', orderData.id);
             
             fetch('/finalizar-registro/pagar', {
                 method: 'POST',
@@ -131,6 +131,8 @@
             .then( resultado => {
               if(resultado.resultado) {
                 actions.redirect(resultado.host + '/finalizar-registro/conferencias');
+              } else {
+                alert('No pudimos comprobar el pago. Escríbenos con el número de orden: ' + orderData.id);
               }
             })
 

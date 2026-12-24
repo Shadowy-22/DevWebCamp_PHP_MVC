@@ -7,6 +7,8 @@
     </a>
 </div>
 
+<?php include_once __DIR__ . '/../../templates/alertas.php'; ?>
+
 <div class="dashboard__contenedor">
     <?php if(!empty($ponentes)): ?>
         <table class="table">
@@ -22,20 +24,20 @@
                 <?php foreach($ponentes as $ponente): ?>
                     <tr class="table__tr">
                         <td class="table__td">
-                            <?php echo $ponente->nombre . ' ' . $ponente->apellido; ?>
+                            <?php echo s($ponente->nombre . ' ' . $ponente->apellido); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $ponente->ciudad . ', ' . $ponente->pais; ?>
+                            <?php echo s($ponente->ciudad . ', ' . $ponente->pais); ?>
                         </td>
 
                         <td class="table__td--acciones">
-                            <a class="table__accion table__accion--editar" href="/admin/ponentes/editar?id=<?php echo $ponente->id; ?>">
+                            <a class="table__accion table__accion--editar" href="/admin/ponentes/editar?id=<?php echo s($ponente->id); ?>">
                                 <i class="fa-solid fa-user-pen"></i>
                                 Editar
                             </a>
 
                             <form method="POST" action="/admin/ponentes/eliminar" class="table__formulario">
-                                <input type="hidden" name="id" value="<?php echo $ponente->id; ?>">
+                                <input type="hidden" name="id" value="<?php echo s($ponente->id); ?>">
                                 <button class="table__accion table__accion--eliminar" type="submit">
                                     <i class="fa-solid fa-circle-xmark"></i>
                                     Eliminar

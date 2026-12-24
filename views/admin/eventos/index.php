@@ -24,26 +24,26 @@
                 <?php foreach($eventos as $evento): ?>
                     <tr class="table__tr">
                         <td class="table__td">
-                            <?php echo $evento->nombre; ?>
+                            <?php echo s($evento->nombre); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $evento->categoria->nombre; ?>
+                            <?php echo s($evento->categoria->nombre); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $evento->dia->nombre . ", " . $evento->hora->hora; ?>
+                            <?php echo s($evento->dia->nombre . ", " . $evento->hora->hora); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $evento->ponente->nombre . " " . $evento->ponente->apellido; ?>
+                            <?php echo s($evento->ponente->nombre . " " . $evento->ponente->apellido); ?>
                         </td>
 
                         <td class="table__td--acciones">
-                            <a class="table__accion table__accion--editar" href="/admin/eventos/editar?id=<?php echo $evento->id; ?>">
+                            <a class="table__accion table__accion--editar" href="/admin/eventos/editar?id=<?php echo s($evento->id); ?>">
                                 <i class="fa-solid fa-pencil"></i>
                                 Editar
                             </a>
 
                             <form method="POST" action="/admin/eventos/eliminar" class="table__formulario">
-                                <input type="hidden" name="id" value="<?php echo $evento->id; ?>">
+                                <input type="hidden" name="id" value="<?php echo s($evento->id); ?>">
                                 <button class="table__accion table__accion--eliminar" type="submit">
                                     <i class="fa-solid fa-circle-xmark"></i>
                                     Eliminar

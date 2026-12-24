@@ -124,7 +124,6 @@ import Swal from 'sweetalert2'
                     confirmButtonText: 'OK'
                 }).then( () => location.reload() );
             }
-            console.log(resultado);
         }
     }
 })();

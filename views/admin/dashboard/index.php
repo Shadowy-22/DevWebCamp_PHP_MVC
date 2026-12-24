@@ -8,7 +8,7 @@
             <?php foreach($registros as $registro): ?>
                 <div class="bloque__contenido">
                     <p class="bloque__texto">
-                        <?php echo $registro->usuario->nombre . " " . $registro->usuario->apellido; ?>
+                        <?php echo s($registro->usuario->nombre . " " . $registro->usuario->apellido); ?>
                     </p>
                 </div>
             <?php endforeach; ?>
@@ -25,7 +25,7 @@
             <?php foreach($menos_disponibles as $evento): ?>
                 <div class="bloque__contenido">
                     <p class="bloque__texto">
-                        <?php echo $evento->nombre . " - " . $evento->disponibles . " Disponibles"; ?>
+                        <?php echo s($evento->nombre . " - " . $evento->disponibles . " Disponibles"); ?>
                     </p>
                 </div>
             <?php endforeach; ?>
@@ -37,7 +37,7 @@
             <?php foreach($mas_disponibles as $evento): ?>
                 <div class="bloque__contenido">
                     <p class="bloque__texto">
-                        <?php echo $evento->nombre . " - " . $evento->disponibles . " Disponibles"; ?>
+                        <?php echo s($evento->nombre . " - " . $evento->disponibles . " Disponibles"); ?>
                     </p>
                 </div>
             <?php endforeach; ?>

@@ -13,19 +13,19 @@ class RegistradosController {
         only_admin();
 
         // Paginación
-        $pagina_actual = $_GET['page'];
+        $pagina_actual = $_GET['page'] ?? '';
         $pagina_actual = filter_var($pagina_actual, FILTER_VALIDATE_INT);
 
         if(!$pagina_actual || $pagina_actual < 1){
-            header('Location: /admin/registrados?page=1');
+            redirigir('/admin/registrados?page=1');
         }
 
         $registros_por_pagina = 10;
         $total = Registro::total();
         $paginacion = new Paginacion($pagina_actual, $registros_por_pagina, $total);
 
-        if($paginacion->total_paginas() < $pagina_actual){
-            header('Location: /admin/registrados?page=1');
+        if($pagina_actual > 1 && $paginacion->total_paginas() < $pagina_actual){
+            redirigir('/admin/registrados?page=1');
         }
 
         $registros = Registro::paginar($registros_por_pagina, $paginacion->offset());

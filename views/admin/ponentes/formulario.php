@@ -9,7 +9,7 @@
             id="nombre"
             name="nombre"
             placeholder="Nombre Ponente"
-            value="<?php echo $ponente->nombre ?? ''; ?>"
+            value="<?php echo s($ponente->nombre ?? ''); ?>"
         />
     </div>
 
@@ -21,7 +21,7 @@
             id="apellido"
             name="apellido"
             placeholder="Apellido Ponente"
-            value="<?php echo $ponente->apellido ?? ''; ?>"
+            value="<?php echo s($ponente->apellido ?? ''); ?>"
         />
     </div>
 
@@ -33,7 +33,7 @@
             id="ciudad"
             name="ciudad"
             placeholder="Ciudad Ponente"
-            value="<?php echo $ponente->ciudad ?? ''; ?>"
+            value="<?php echo s($ponente->ciudad ?? ''); ?>"
         />
     </div>
 
@@ -45,7 +45,7 @@
             id="pais"
             name="pais"
             placeholder="País Ponente"
-            value="<?php echo $ponente->pais ?? ''; ?>"
+            value="<?php echo s($ponente->pais ?? ''); ?>"
         />
     </div>
 
@@ -63,9 +63,9 @@
         <p class="formulario__texto">Imagen Actual:</p>
         <div class="formulario__imagen">
             <picture>
-                <source srcset="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.webp" type="image/webp">
-                <source srcset="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.png" type="image/png">
-                <img src="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.png" alt="Imagen Ponente">
+                <source srcset="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.webp" type="image/webp">
+                <source srcset="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.png" type="image/png">
+                <img src="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.png" alt="Imagen Ponente">
             </picture>
             
         </div>
@@ -85,7 +85,7 @@
         />
 
         <div id="tags" class="formulario__listado"></div>
-        <input type="hidden" name="tags" value="<?php echo $ponente->tags ?? ''; ?>">
+        <input type="hidden" name="tags" value="<?php echo s($ponente->tags ?? ''); ?>">
     </div>
 </fieldset>
 
@@ -102,7 +102,7 @@
             class="formulario__input--sociales"
             name="redes[facebook]"
             placeholder="Facebook"
-            value="<?php echo $redes->facebook ?? ''; ?>"
+            value="<?php echo s($redes->facebook ?? ''); ?>"
         />
     </div>
 
@@ -115,7 +115,7 @@
             class="formulario__input--sociales"
             name="redes[twitter]"
             placeholder="Twitter"
-            value="<?php echo $redes->twitter ?? ''; ?>"
+            value="<?php echo s($redes->twitter ?? ''); ?>"
         />
     </div>
 
@@ -128,7 +128,7 @@
             class="formulario__input--sociales"
             name="redes[youtube]"
             placeholder="Youtube"
-            value="<?php echo $redes->youtube ?? ''; ?>"
+            value="<?php echo s($redes->youtube ?? ''); ?>"
         />
     </div>
 
@@ -141,7 +141,7 @@
             class="formulario__input--sociales"
             name="redes[instagram]"
             placeholder="Instagram"
-            value="<?php echo $redes->instagram ?? ''; ?>"
+            value="<?php echo s($redes->instagram ?? ''); ?>"
         />
     </div>
 
@@ -154,7 +154,7 @@
             class="formulario__input--sociales"
             name="redes[tiktok]"
             placeholder="Tiktok"
-            value="<?php echo $redes->tiktok ?? ''; ?>"
+            value="<?php echo s($redes->tiktok ?? ''); ?>"
         />
     </div>
 
@@ -167,7 +167,7 @@
             class="formulario__input--sociales"
             name="redes[github]"
             placeholder="Github"
-            value="<?php echo $redes->github ?? ''; ?>"
+            value="<?php echo s($redes->github ?? ''); ?>"
         />
     </div>
 

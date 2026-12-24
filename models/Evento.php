@@ -16,6 +16,12 @@ class Evento extends ActiveRecord {
     public $hora_id;
     public $ponente_id;
 
+    // Se completan al mostrar el evento, no son columnas
+    public $categoria;
+    public $dia;
+    public $hora;
+    public $ponente;
+
     public function __construct($args = [])
     {
         $this->id = $args['id'] ?? null;
@@ -26,6 +32,13 @@ class Evento extends ActiveRecord {
         $this->dia_id = $args['dia_id'] ?? '';
         $this->hora_id = $args['hora_id'] ?? '';
         $this->ponente_id = $args['ponente_id'] ?? '';
+    }
+
+    // Ocupa un lugar. La base comprueba y descuenta en un solo paso,
+    // así dos personas no se quedan con el último lugar al mismo tiempo
+    public function reservarLugar() : bool {
+        self::ejecutar("UPDATE eventos SET disponibles = disponibles - 1 WHERE id = ? AND disponibles > 0", [$this->id]);
+        return self::$db->affected_rows === 1;
     }
 
     // Mensajes de validación para la creación de un evento

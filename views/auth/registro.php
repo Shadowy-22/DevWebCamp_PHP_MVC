@@ -15,7 +15,7 @@
                 placeholder="Tu Nombre"
                 name="nombre"
                 id="nombre"
-                value="<?php echo $usuario->nombre ?>"
+                value="<?php echo s($usuario->nombre); ?>"
             />
         </div>
         <div class="formulario__campo">
@@ -26,7 +26,7 @@
                 placeholder="Tu Apellido"
                 name="apellido"
                 id="apellido"
-                value="<?php echo $usuario->apellido ?>"
+                value="<?php echo s($usuario->apellido); ?>"
             />
         </div>
         <div class="formulario__campo">
@@ -37,7 +37,7 @@
                 placeholder="Tu Email"
                 name="email"
                 id="email"
-                value="<?php echo $usuario->email ?>"
+                value="<?php echo s($usuario->email); ?>"
             />
         </div>
         <div class="formulario__campo">

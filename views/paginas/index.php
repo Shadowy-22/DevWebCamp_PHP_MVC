@@ -34,15 +34,15 @@
         <?php foreach($ponentes as $ponente): ?>
             <div data-aos-offset="-500" data-aos="zoom-in-up" class="speaker">
                 <picture>
-                    <source srcset="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.webp" type="image/webp">
-                    <source srcset="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.png" type="image/png">
-                    <img class="speaker__imagen" loading="lazy" width="200" height="300" src="<?php echo $_ENV['HOST'] . '/img/speakers/' . $ponente->imagen; ?>.png" alt="Imagen Ponente">
+                    <source srcset="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.webp" type="image/webp">
+                    <source srcset="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.png" type="image/png">
+                    <img class="speaker__imagen" loading="lazy" width="200" height="300" src="<?php echo s($_ENV['HOST'] . '/img/speakers/' . $ponente->imagen); ?>.png" alt="Imagen Ponente">
                 </picture>
 
                 <div class="speaker__informacion">
-                    <h4 class="speaker__nombre"><?php echo $ponente->nombre . " " . $ponente->apellido; ?></h4>
+                    <h4 class="speaker__nombre"><?php echo s($ponente->nombre . " " . $ponente->apellido); ?></h4>
 
-                    <p class="speaker__ubicacion"><?php echo $ponente->ciudad . ", " . $ponente->pais; ?></p>
+                    <p class="speaker__ubicacion"><?php echo s($ponente->ciudad . ", " . $ponente->pais); ?></p>
 
                     <nav class="speaker-sociales">
                         <?php
@@ -50,37 +50,37 @@
                         ?>
 
                         <?php if(!empty($redes->facebook)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->facebook; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->facebook); ?>">
                                 <span class="speaker-sociales__ocultar">Facebook</span>
                             </a> 
                         <?php endif; ?>
                         <?php if(!empty($redes->twitter)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->twitter; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->twitter); ?>">
                                 <span class="speaker-sociales__ocultar">Twitter</span>
                             </a>
                         <?php endif; ?>
                         <?php if(!empty($redes->youtube)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->youtube; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->youtube); ?>">
                                 <span class="speaker-sociales__ocultar">YouTube</span>
                             </a>
                         <?php endif; ?> 
                         <?php if(!empty($redes->instagram)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->instagram; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->instagram); ?>">
                                 <span class="speaker-sociales__ocultar">Instagram</span>
                             </a>
                         <?php endif; ?>
                         <?php if(!empty($redes->tiktok)): ?>  
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->tiktok; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->tiktok); ?>">
                                 <span class="speaker-sociales__ocultar">Tiktok</span>
                             </a>
                         <?php endif; ?> 
                         <?php if(!empty($redes->github)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->github; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->github); ?>">
                                 <span class="speaker-sociales__ocultar">Github</span>
                             </a>
                         <?php endif; ?> 
                         <?php if(!empty($redes->whatsapp)): ?>
-                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo $redes->whatsapp; ?>">
+                            <a class="speaker-sociales__enlace" rel="noopener noreferrer" target="_blank" href="<?php echo s($redes->whatsapp); ?>">
                                 <span class="speaker-sociales__ocultar">Whatsapp</span>
                             </a>
                         <?php endif; ?> 
@@ -90,7 +90,7 @@
                         <?php 
                             $tags = explode(',', $ponente->tags);
                             foreach($tags as $tag): ?>
-                                <li class="speaker__skill"><?php echo $tag; ?></li>
+                                <li class="speaker__skill"><?php echo s($tag); ?></li>
                         <?php endforeach; ?>
                     </ul>
                 </div>

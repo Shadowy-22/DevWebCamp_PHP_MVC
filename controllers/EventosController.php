@@ -15,19 +15,19 @@ class EventosController {
         only_admin();
 
         // Paginación
-        $pagina_actual = $_GET['page'];
+        $pagina_actual = $_GET['page'] ?? '';
         $pagina_actual = filter_var($pagina_actual, FILTER_VALIDATE_INT);
 
         if(!$pagina_actual || $pagina_actual < 1){
-            header('Location: /admin/eventos?page=1');
+            redirigir('/admin/eventos?page=1');
         }
 
         $por_pagina = 10;
         $total = Evento::total();
         $paginacion = new Paginacion($pagina_actual, $por_pagina, $total);
 
-        if($paginacion->total_paginas() < $pagina_actual){
-            header('Location: /admin/eventos?page=1');
+        if($pagina_actual > 1 && $paginacion->total_paginas() < $pagina_actual){
+            redirigir('/admin/eventos?page=1');
         }
 
         $eventos = Evento::paginar($por_pagina, $paginacion->offset());
@@ -73,7 +73,7 @@ class EventosController {
             if(empty($alertas)){
                 $resultado = $evento->guardar();   
                 if($resultado){
-                    header('Location: /admin/eventos');
+                    redirigir('/admin/eventos');
                 }
             }
         }
@@ -93,11 +93,11 @@ class EventosController {
 
         $alertas = [];
 
-        $id = $_GET['id'];
+        $id = $_GET['id'] ?? '';
         $id = filter_var($id, FILTER_VALIDATE_INT);
 
         if(!$id){
-            header('Location: /admin/eventos');
+            redirigir('/admin/eventos');
         }
 
         $categorias = Categoria::all('ASC');
@@ -107,7 +107,7 @@ class EventosController {
         $evento = Evento::find($id);
 
         if(!$evento){
-            header('Location: /admin/eventos');
+            redirigir('/admin/eventos');
         }
 
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
@@ -120,7 +120,7 @@ class EventosController {
             if(empty($alertas)){
                 $resultado = $evento->guardar();   
                 if($resultado){
-                    header('Location: /admin/eventos');
+                    redirigir('/admin/eventos');
                 }
             }
         }
@@ -139,14 +139,14 @@ class EventosController {
         
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
             only_admin();
-            $id = $_POST['id'];
-            $evento = Evento::find($id);
+            $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
+            $evento = $id ? Evento::find($id) : null;
             if(!isset($evento)){
-                header('Location: /admin/eventos');
+                redirigir('/admin/eventos');
             }
             $resultado = $evento->eliminar();
             if($resultado){
-                header('Location: /admin/eventos');
+                redirigir('/admin/eventos');
             }
         }
 

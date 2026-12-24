@@ -56,8 +56,8 @@ class Usuario extends ActiveRecord {
         if(!$this->apellido) {
             self::$alertas['error'][] = 'El Apellido es Obligatorio';
         }
-        if(!$this->email) {
-            self::$alertas['error'][] = 'El Email es Obligatorio';
+        if(!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
+            self::$alertas['error'][] = 'Email no válido';
         }
         if(!$this->password) {
             self::$alertas['error'][] = 'El Password no puede ir vacio';
@@ -118,6 +118,6 @@ class Usuario extends ActiveRecord {
 
     // Generar un Token
     public function crearToken() : void {
-        $this->token = uniqid();
+        $this->token = bin2hex(random_bytes(16));
     }
 }

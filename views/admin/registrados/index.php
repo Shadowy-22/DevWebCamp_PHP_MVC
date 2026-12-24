@@ -15,13 +15,13 @@
                 <?php foreach($registros as $registro): ?>
                     <tr class="table__tr">
                         <td class="table__td">
-                            <?php echo $registro->usuario->nombre . ' ' . $registro->usuario->apellido; ?>
+                            <?php echo s($registro->usuario->nombre . ' ' . $registro->usuario->apellido); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $registro->usuario->email; ?>
+                            <?php echo s($registro->usuario->email); ?>
                         </td>
                         <td class="table__td">
-                            <?php echo $registro->paquete->nombre; ?>
+                            <?php echo s($registro->paquete->nombre); ?>
                         </td>
                     </tr>
 

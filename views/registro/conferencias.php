@@ -7,14 +7,14 @@
         <p class="eventos-registro__fecha">Viernes 6 de Octubre</p>
 
         <div class="eventos-registro__grid">
-            <?php foreach($eventos['Conferencias']['Viernes'] as $evento): ?>
+            <?php foreach($eventos['Conferencias']['Viernes'] ?? [] as $evento): ?>
                 <?php include __DIR__ . '/evento.php'; ?>
             <?php endforeach; ?>
         </div>
 
         <p class="eventos-registro__fecha">Sábado 7 de Octubre</p>
         <div class="eventos-registro__grid">
-            <?php foreach($eventos['Conferencias']['Sábado'] as $evento): ?>
+            <?php foreach($eventos['Conferencias']['Sábado'] ?? [] as $evento): ?>
                 <?php include __DIR__ . '/evento.php'; ?>
             <?php endforeach; ?>
         </div>
@@ -23,14 +23,14 @@
         <p class="eventos-registro__fecha">Viernes 6 de Octubre</p>
 
         <div class="eventos-registro__grid eventos--workshops">
-            <?php foreach($eventos['Workshops']['Viernes'] as $evento): ?>
+            <?php foreach($eventos['Workshops']['Viernes'] ?? [] as $evento): ?>
                 <?php include __DIR__ . '/evento.php'; ?>
             <?php endforeach; ?>
         </div>
 
         <p class="eventos-registro__fecha">Sábado 7 de Octubre</p>
         <div class="eventos-registro__grid eventos--workshops">
-            <?php foreach($eventos['Workshops']['Sábado'] as $evento): ?>
+            <?php foreach($eventos['Workshops']['Sábado'] ?? [] as $evento): ?>
                 <?php include __DIR__ . '/evento.php'; ?>
             <?php endforeach; ?>
         </div>
@@ -46,7 +46,7 @@
             <select id="regalo" class="lista-registro__select">
                 <option value="" selected disabled>-- Selecciona tu regalo --</option>
                 <?php foreach($regalos as $regalo): ?>
-                    <option value="<?php echo $regalo->id; ?>"><?php echo $regalo->nombre; ?></option>
+                    <option value="<?php echo s($regalo->id); ?>"><?php echo s($regalo->nombre); ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

@@ -28,7 +28,8 @@ class AuthController {
                     if( password_verify($_POST['password'], $usuario->password) ) {
                         
                         // Iniciar la sesión
-                        session_start();    
+                        iniciar_sesion();
+                        session_regenerate_id(true);
                         $_SESSION['id'] = $usuario->id;
                         $_SESSION['nombre'] = $usuario->nombre;
                         $_SESSION['apellido'] = $usuario->apellido;
@@ -37,9 +38,9 @@ class AuthController {
 
                         // Redirección
                         if($usuario->admin){
-                            header('Location: /admin/dashboard');
+                            redirigir('/admin/dashboard');
                         } else {
-                            header('Location: /finalizar-registro');
+                            redirigir('/finalizar-registro');
                         }
                         
                     } else {
@@ -60,9 +61,10 @@ class AuthController {
 
     public static function logout() {
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            session_start();
+            iniciar_sesion();
             $_SESSION = [];
-            header('Location: /');
+            session_destroy();
+            redirigir('/');
         }
        
     }
@@ -73,7 +75,10 @@ class AuthController {
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $usuario->sincronizar($_POST);
+            // Solo los datos del formulario: así nadie puede enviar admin o confirmado
+            foreach(['nombre', 'apellido', 'email', 'password', 'password2'] as $campo) {
+                $usuario->$campo = $_POST[$campo] ?? '';
+            }
             
             $alertas = $usuario->validar_cuenta();
 
@@ -102,7 +107,7 @@ class AuthController {
                     
 
                     if($resultado) {
-                        header('Location: /mensaje');
+                        redirigir('/mensaje');
                     }
                 }
             }
@@ -163,11 +168,12 @@ class AuthController {
 
     public static function reestablecer(Router $router) {
 
-        $token = s($_GET['token']);
+        $token = $_GET['token'] ?? '';
 
         $token_valido = true;
 
-        if(!$token) header('Location: /');
+        // Las cuentas ya confirmadas tienen el token vacío: sin token no se busca
+        if(!$token) redirigir('/');
 
         // Identificar el usuario con este token
         $usuario = Usuario::where('token', $token);
@@ -178,10 +184,10 @@ class AuthController {
         }
 
 
-        if($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if($token_valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Añadir el nuevo password
-            $usuario->sincronizar($_POST);
+            $usuario->password = $_POST['password'] ?? '';
 
             // Validar el password
             $alertas = $usuario->validarPassword();
@@ -223,9 +229,10 @@ class AuthController {
 
     public static function confirmar(Router $router) {
         
-        $token = s($_GET['token']);
+        $token = $_GET['token'] ?? '';
 
-        if(!$token) header('Location: /');
+        // Las cuentas ya confirmadas tienen el token vacío: sin token no se busca
+        if(!$token) redirigir('/');
 
         // Encontrar al usuario con este token
         $usuario = Usuario::where('token', $token);
@@ -236,7 +243,7 @@ class AuthController {
         } else {
             // Confirmar la cuenta
             $usuario->confirmado = 1;
-            $usuario->token = '';
+            $usuario->token = null;
             unset($usuario->password2);
             
             // Guardar en la BD

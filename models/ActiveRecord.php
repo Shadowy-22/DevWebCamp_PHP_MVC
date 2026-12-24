@@ -34,10 +34,16 @@ class ActiveRecord {
         return static::$alertas;
     }
 
+    // Ejecuta una consulta. Los valores van separados del SQL (en lugar de cada ?),
+    // así un dato escrito por el usuario nunca se interpreta como parte de la consulta
+    protected static function ejecutar($query, $valores = []) {
+        return self::$db->execute_query($query, $valores);
+    }
+
     // Consulta SQL para crear un objeto en Memoria (Active Record)
-    public static function consultarSQL($query) {
+    public static function consultarSQL($query, $valores = []) {
         // Consultar la base de datos
-        $resultado = self::$db->query($query);
+        $resultado = self::ejecutar($query, $valores);
 
         // Iterar los resultados
         $array = [];
@@ -58,7 +64,8 @@ class ActiveRecord {
 
         foreach($registro as $key => $value ) {
             if(property_exists( $objeto, $key  )) {
-                $objeto->$key = $value;
+                // Los números se guardan como texto, igual que al leerlos de un formulario
+                $objeto->$key = is_null($value) ? null : (string) $value;
             }
         }
         return $objeto;
@@ -72,16 +79,6 @@ class ActiveRecord {
             $atributos[$columna] = $this->$columna;
         }
         return $atributos;
-    }
-
-    // Sanitizar los datos antes de guardarlos en la BD
-    public function sanitizarAtributos() {
-        $atributos = $this->atributos();
-        $sanitizado = [];
-        foreach($atributos as $key => $value ) {
-            $sanitizado[$key] = self::$db->escape_string($value);
-        }
-        return $sanitizado;
     }
 
     // Sincroniza BD con Objetos en memoria
@@ -115,29 +112,29 @@ class ActiveRecord {
 
     // Busca un registro por su id
     public static function find($id) {
-        $query = "SELECT * FROM " . static::$tabla  ." WHERE id = $id";
-        $resultado = self::consultarSQL($query);
+        $query = "SELECT * FROM " . static::$tabla  ." WHERE id = ?";
+        $resultado = self::consultarSQL($query, [$id]);
         return array_shift( $resultado ) ;
     }
 
     // Obtener Registros con cierta cantidad
     public static function get($limite) {
-        $query = "SELECT * FROM " . static::$tabla . " ORDER BY id DESC LIMIT $limite " ;
-        $resultado = self::consultarSQL($query);
+        $query = "SELECT * FROM " . static::$tabla . " ORDER BY id DESC LIMIT ?";
+        $resultado = self::consultarSQL($query, [$limite]);
         return $resultado;
     }
 
     // Paginar los Registros
     public static function paginar($por_pagina, $offset){
-        $query = "SELECT * FROM " . static::$tabla . " ORDER BY id DESC LIMIT $por_pagina OFFSET $offset" ;
-        $resultado = self::consultarSQL($query);
+        $query = "SELECT * FROM " . static::$tabla . " ORDER BY id DESC LIMIT ? OFFSET ?";
+        $resultado = self::consultarSQL($query, [$por_pagina, $offset]);
         return $resultado;
     }
 
     // Busqueda Where con Columna 
     public static function where($columna, $valor) {
-        $query = "SELECT * FROM " . static::$tabla . " WHERE $columna = '$valor'";
-        $resultado = self::consultarSQL($query);
+        $query = "SELECT * FROM " . static::$tabla . " WHERE $columna = ?";
+        $resultado = self::consultarSQL($query, [$valor]);
         return array_shift( $resultado ) ;
     }
 
@@ -150,70 +147,63 @@ class ActiveRecord {
 
     // Retornar por orden y con un límite
     public static function ordenarLimite($columna, $orden, $limite){
-        $query = "SELECT * FROM " . static::$tabla . " ORDER BY $columna $orden LIMIT $limite";
-        $resultado = self::consultarSQL($query);
+        $query = "SELECT * FROM " . static::$tabla . " ORDER BY $columna $orden LIMIT ?";
+        $resultado = self::consultarSQL($query, [$limite]);
         return $resultado;
+    }
+
+    // Arma las condiciones de un WHERE: ['dia_id' => 1, 'hora_id' => 2] pasa a "dia_id = ? AND hora_id = ?"
+    protected static function condiciones($array) {
+        return join(' AND ', array_map(fn($columna) => "$columna = ?", array_keys($array)));
     }
 
     // Busqueda Where con Múltiples opciones
     public static function whereArray($array = []) {
-        $query = "SELECT * FROM " . static::$tabla . " WHERE ";
-        foreach($array as $key => $value) {
-            if($key == array_key_last($array)){
-                $query .= " $key = '$value'";
-            } else {
-                $query .= " $key = '$value' AND";
-            }      
-        }
-        $resultado = self::consultarSQL($query);
-        return $resultado;
+        $query = "SELECT * FROM " . static::$tabla . " WHERE " . self::condiciones($array);
+        return self::consultarSQL($query, array_values($array));
     }
 
     // Traer un total de registros
     public static function total($columna = '', $valor = '') {
-        $query = "SELECT COUNT(*) FROM " . static::$tabla;
-
-        if($columna) {
-            $query .= " WHERE $columna = $valor";
-        }
-        $resultado = self::$db->query($query);
-        $total = $resultado->fetch_array();
-
-        return array_shift($total);
+        return self::totalArray($columna ? [$columna => $valor] : []);
     }
 
     // Total de Registro con un Array Where
     public static function totalArray($array = []) {
-        $query = "SELECT COUNT(*) FROM " . static::$tabla . " WHERE ";
-        foreach($array as $key => $value) {
-            if($key == array_key_last($array)){
-                $query .= " $key = '$value'";
-            } else {
-                $query .= " $key = '$value' AND";
-            }      
-        }
-        $resultado = self::$db->query($query);
-        $total = $resultado->fetch_array();
+        $query = "SELECT COUNT(*) FROM " . static::$tabla;
 
-        return array_shift($total);
+        if($array) {
+            $query .= " WHERE " . self::condiciones($array);
+        }
+
+        return self::ejecutar($query, array_values($array))->fetch_column();
+    }
+
+    // Ejecuta varios cambios juntos: si uno falla, se deshacen todos
+    public static function transaccion(callable $cambios) {
+        self::$db->begin_transaction();
+
+        try {
+            $resultado = $cambios();
+            self::$db->commit();
+            return $resultado;
+        } catch (\Throwable $error) {
+            self::$db->rollback();
+            throw $error;
+        }
     }
 
     // crea un nuevo registro
     public function crear() {
-        // Sanitizar los datos
-        $atributos = $this->sanitizarAtributos();
+        $atributos = $this->atributos();
 
-        // Insertar en la base de datos
-        $query = " INSERT INTO " . static::$tabla . " ( ";
-        $query .= join(', ', array_keys($atributos));
-        $query .= " ) VALUES (' "; 
-        $query .= join("', '", array_values($atributos));
-        $query .= " ') ";
-
-        // debuguear($query); // Descomentar si no te funciona algo
+        // Un ? por cada columna
+        $columnas = join(', ', array_keys($atributos));
+        $marcadores = join(', ', array_fill(0, count($atributos), '?'));
+        $query = "INSERT INTO " . static::$tabla . " ($columnas) VALUES ($marcadores)";
 
         // Resultado de la consulta
-        $resultado = self::$db->query($query);
+        $resultado = self::ejecutar($query, array_values($atributos));
         return [
            'resultado' =>  $resultado,
            'id' => self::$db->insert_id
@@ -222,33 +212,25 @@ class ActiveRecord {
 
     // Actualizar el registro
     public function actualizar() {
-        // Sanitizar los datos
-        $atributos = $this->sanitizarAtributos();
+        $atributos = $this->atributos();
 
         // Iterar para ir agregando cada campo de la BD
-        $valores = [];
-        foreach($atributos as $key => $value) {
-            $valores[] = "{$key}='{$value}'";
+        $campos = [];
+        foreach(array_keys($atributos) as $columna) {
+            $campos[] = "$columna = ?";
         }
 
-        // Consulta SQL
-        $query = "UPDATE " . static::$tabla ." SET ";
-        $query .=  join(', ', $valores );
-        $query .= " WHERE id = '" . self::$db->escape_string($this->id) . "' ";
-        $query .= " LIMIT 1 "; 
+        $query = "UPDATE " . static::$tabla . " SET " . join(', ', $campos) . " WHERE id = ? LIMIT 1";
 
         // Actualizar BD
-        $resultado = self::$db->query($query);
-        return $resultado;
+        return self::ejecutar($query, [...array_values($atributos), $this->id]);
     }
 
     // Eliminar un Registro por su ID
     public function eliminar() {
-        $query = "DELETE FROM "  . static::$tabla . " WHERE id = " . self::$db->escape_string($this->id) . " LIMIT 1";
-        $resultado = self::$db->query($query);
-        return $resultado;
+        $query = "DELETE FROM " . static::$tabla . " WHERE id = ? LIMIT 1";
+        return self::ejecutar($query, [$this->id]);
     }
-
 
     /** 
      * Devuelve un objeto estándar con las propiedades de 

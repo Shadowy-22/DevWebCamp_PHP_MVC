@@ -2,6 +2,7 @@
 
 namespace Controllers;
 
+use Classes\PayPal;
 use Model\Dia;
 use Model\Hora;
 use MVC\Router;
@@ -47,17 +48,16 @@ class RegistroController {
 
             // Verificar si el usuario ya está registrado
             $existeRegistro = Registro::where('usuario_id', $_SESSION['id']);
-            if(isset($existeRegistro) && $existeRegistro->paquete_id === '3') {
+            if($existeRegistro) {
                 header('Location: /boleto?id=' . urlencode($existeRegistro->token));
                 return;
             };
 
-            $token = substr( md5(uniqid( rand(), true)), 0, 8);
+            $token = bin2hex(random_bytes(4));
             
             // Crear Registro
             $datos = [
                 'paquete_id' => 3,
-                'pago_id' => '',
                 'token' => $token,
                 'usuario_id' => $_SESSION['id']
             ];
@@ -79,34 +79,39 @@ class RegistroController {
                 return;
             }
 
-            // Validar que POST No venga vacio
-            if(empty($_POST)){
-                echo json_encode([]);
-                return;
-            }
-
-            // Crear el Registro
-            $datos = $_POST;
-            $datos['token'] = substr( md5(uniqid( rand(), true)), 0, 8);
-            $datos['usuario_id'] = $_SESSION['id'];         
-            
             try {
-                $registro = new Registro($datos);
+                // El navegador solo envía el número de orden: qué se pagó y cuánto lo dice PayPal
+                $pago = PayPal::verificarOrden($_POST['orden_id'] ?? '');
+
+                if(!$pago) {
+                    http_response_code(402);
+                    echo json_encode(['resultado' => false]);
+                    return;
+                }
+
+                // Crear el Registro. La base no admite dos registros
+                // con el mismo pago ni dos pases para el mismo usuario
+                $registro = new Registro([
+                    'paquete_id' => $pago['paquete_id'],
+                    'pago_id' => $pago['pago_id'],
+                    'token' => bin2hex(random_bytes(4)),
+                    'usuario_id' => $_SESSION['id']
+                ]);
                 $resultado = $registro->guardar();
                 $resultado['host'] = $_ENV['HOST']; 
                 echo json_encode($resultado);
             } catch (\Throwable $th) {
-                echo json_encode([
-                    'resultado' => 'error'
-                ]);
+                error_log($th->getMessage());
+                http_response_code(500);
+                echo json_encode(['resultado' => false]);
             }
         }
     }
 
     public static function boleto(Router $router){
         // Validar la URL
-        $id = $_GET['id'];
-        if(!$id || !strlen($id) === 8){
+        $id = $_GET['id'] ?? '';
+        if(strlen($id) !== 8){
             header('Location: /');
             return;
         }
@@ -147,7 +152,7 @@ class RegistroController {
         }
 
         // Si obtuvo el pase gratis
-        if($registro->paquete_id !== "1"){
+        if(!$registro || $registro->paquete_id !== "1"){
             header('Location: /');
             return;
         }
@@ -195,60 +200,44 @@ class RegistroController {
                 return;
             }
 
-            // Verificar que el usuario no haya enviado el evento vacio
-            $eventos = explode(',', $_POST['eventos_id']);
-            if(empty($eventos)) {
+            // De 1 a 5 eventos, sin repetir
+            $ids = array_unique(explode(',', $_POST['eventos_id'] ?? ''));
+            $regalo_id = filter_var($_POST['regalo_id'] ?? '', FILTER_VALIDATE_INT);
+
+            if(count($ids) > 5 || !$regalo_id || !Regalo::find($regalo_id)) {
                 echo json_encode(['resultado' => false]);
                 return;
             }
 
-            // Obtener el registro de usuario
-            $registro = Registro::where('usuario_id', $_SESSION['id']);
+            try {
+                // Si un evento se quedó sin lugar, no se guarda ninguno
+                Registro::transaccion(function() use ($ids, $regalo_id, $registro) {
+                    foreach($ids as $evento_id){
+                        $evento_id = filter_var($evento_id, FILTER_VALIDATE_INT);
+                        $evento = $evento_id ? Evento::find($evento_id) : null;
 
-            // Verificar que el registro correspondiente al usuario exista y tenga el Paquete Presencial
-            if(!isset($registro) || $registro->paquete_id !== "1") {
-                echo json_encode(['resultado' => false]);
-                return;
-            }
+                        if(!$evento || !$evento->reservarLugar()) {
+                            throw new \RuntimeException('Evento sin lugares disponibles');
+                        }
 
-            $eventos_array = [];
-            // Validar la disponibilidad de los eventos seleccionados
-            foreach($eventos as $evento_id){
-                $evento = Evento::find($evento_id);
-                
-                // Comprobar que el evento exista
-                if(!isset($evento) || $evento->disponibles === "0"){
-                    echo json_encode(['resultado' => false]);
-                    return;
-                }
+                        // Almacenar el registro
+                        $registro_usuario = new EventosRegistros([
+                            'evento_id' => $evento->id,
+                            'registro_id' => $registro->id
+                        ]);
+                        $registro_usuario->guardar();
+                    }
 
-                $eventos_array[] = $evento;
-            }
+                    // Almacenar el regalo
+                    $registro->regalo_id = $regalo_id;
+                    $registro->guardar();
+                });
 
-            foreach($eventos_array as $evento){
-                $evento->disponibles -= 1;
-                $evento->guardar();
-
-                // Almacenar el registro
-                $datos = [
-                    'evento_id' => (int) $evento->id,
-                    'registro_id' => (int) $registro->id
-                ];
-
-                $registro_usuario = new EventosRegistros($datos);
-                $registro_usuario->guardar();
-            }
-
-            // Almacenar el regalo
-            $registro->sincronizar(['regalo_id' => $_POST['regalo_id']]);
-            $resultado = $registro->guardar();
-
-            if($resultado){
                 echo json_encode([
-                    'resultado' => $resultado,
+                    'resultado' => true,
                     'token' => $registro->token
                 ]);
-            } else {
+            } catch (\Throwable $th) {
                 echo json_encode(['resultado' => false]);
             }
 

@@ -18,9 +18,9 @@ class Registro extends ActiveRecord {
     {
         $this->id = $args['id'] ?? null;
         $this->paquete_id = $args['paquete_id'] ?? '';
-        $this->pago_id = $args['pago_id'] ?? '';
+        $this->pago_id = $args['pago_id'] ?? null;
         $this->token = $args['token'] ?? '';
         $this->usuario_id = $args['usuario_id'] ?? '';
-        $this->regalo_id = $args['regalo_id'] ?? 1;
+        $this->regalo_id = $args['regalo_id'] ?? null;
     }
 }

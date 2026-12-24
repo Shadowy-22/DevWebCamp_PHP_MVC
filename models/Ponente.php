@@ -15,6 +15,9 @@ class Ponente extends ActiveRecord {
     public $imagen;
     public $tags;
     public $redes;
+
+    // Imagen guardada antes de editar, no es una columna
+    public $imagen_actual;
     
     public function __construct($args = [])
     {

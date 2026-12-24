@@ -4,6 +4,7 @@ namespace Controllers;
 
 use Classes\Paginacion;
 use MVC\Router;
+use Model\Evento;
 use Model\Ponente;
 use Intervention\Image\ImageManagerStatic as Image;
 
@@ -12,25 +13,31 @@ class PonentesController {
         only_admin();
 
         // Paginación
-        $pagina_actual = $_GET['page'];
+        $pagina_actual = $_GET['page'] ?? '';
         $pagina_actual = filter_var($pagina_actual, FILTER_VALIDATE_INT);
 
         if(!$pagina_actual || $pagina_actual < 1){
-            header('Location: /admin/ponentes?page=1');
+            redirigir('/admin/ponentes?page=1');
         }
 
         $registros_por_pagina = 5;
         $total = Ponente::total();
         $paginacion = new Paginacion($pagina_actual, $registros_por_pagina, $total);
 
-        if($paginacion->total_paginas() < $pagina_actual){
-            header('Location: /admin/ponentes?page=1');
+        if($pagina_actual > 1 && $paginacion->total_paginas() < $pagina_actual){
+            redirigir('/admin/ponentes?page=1');
         }
 
         $ponentes = Ponente::paginar($registros_por_pagina, $paginacion->offset());
 
+        $alertas = [];
+        if(($_GET['error'] ?? '') === 'eventos'){
+            $alertas['error'][] = 'No se puede eliminar: tiene eventos a cargo';
+        }
+
         $router->render('admin/ponentes/index', [
             'titulo' => 'Ponentes / Conferencistas',
+            'alertas' => $alertas,
             'ponentes' => $ponentes,
             'paginacion' => $paginacion->paginacion()
         ]);
@@ -46,7 +53,7 @@ class PonentesController {
             only_admin();
 
             // Leer Imagen
-            if(!empty($_FILES['imagen']['tmp_name'])) {
+            if(es_imagen($_FILES['imagen'] ?? [])) {
                 $carpeta_imagenes = '../public/img/speakers';
 
                 // Si no existe, crearla
@@ -60,6 +67,8 @@ class PonentesController {
                 $nombre_imagen = md5( uniqid( rand(), true) );
                 
                 $_POST['imagen'] = $nombre_imagen;
+            } else {
+                $_POST['imagen'] = '';
             }
 
             $_POST['redes'] = json_encode($_POST['redes'], JSON_UNESCAPED_SLASHES);
@@ -77,7 +86,7 @@ class PonentesController {
                 $resultado = $ponente->guardar();
 
                 if($resultado) {
-                    header('Location: /admin/ponentes');
+                    redirigir('/admin/ponentes');
                 }
                 
             }
@@ -97,18 +106,18 @@ class PonentesController {
         $alertas = [];
 
         // Validar ID
-        $id = $_GET['id'];
+        $id = $_GET['id'] ?? '';
         $id = filter_var($id, FILTER_VALIDATE_INT);
 
         if(!$id) {
-            header('Location: /admin/ponentes');
+            redirigir('/admin/ponentes');
         }
 
         // Obtener ponente a Editar
         $ponente = Ponente::find($id);
 
         if(!$ponente) {
-            header('Location: /admin/ponentes');
+            redirigir('/admin/ponentes');
         }
         
         // Auxiliar de imagen actual
@@ -118,12 +127,8 @@ class PonentesController {
             only_admin();
 
             // Se actualiza y reemplaza la imagen_actual
-            if(!empty($_FILES['imagen']['tmp_name'])) {
+            if(es_imagen($_FILES['imagen'] ?? [])) {
                 $carpeta_imagenes = '../public/img/speakers';
-
-                // Eliminar la imagen previa
-                unlink($carpeta_imagenes . '/' . $ponente->imagen_actual . ".png");
-                unlink($carpeta_imagenes . '/' . $ponente->imagen_actual . ".webp");
 
                 // Si no existe, crearla
                 if(!is_dir($carpeta_imagenes)){
@@ -156,7 +161,11 @@ class PonentesController {
                 $resultado = $ponente->guardar();
 
                 if($resultado) {
-                    header('Location: /admin/ponentes');
+                    // La imagen previa se elimina cuando la nueva ya quedó guardada
+                    if(isset($nombre_imagen)){
+                        self::eliminarImagen($ponente->imagen_actual);
+                    }
+                    redirigir('/admin/ponentes');
                 }
             }
 
@@ -174,23 +183,30 @@ class PonentesController {
         
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
             only_admin();
-            $id = $_POST['id'];
-            $ponente = Ponente::find($id);
+            $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
+            $ponente = $id ? Ponente::find($id) : null;
             if(!isset($ponente)){
-                header('Location: /admin/ponentes');
+                redirigir('/admin/ponentes');
             }
 
-            if(isset($ponente->imagen)){
-                $carpeta_imagenes = '../public/img/speakers';
-
-                // Eliminar la imagen previa
-                unlink($carpeta_imagenes . '/' . $ponente->imagen . ".png");
-                unlink($carpeta_imagenes . '/' . $ponente->imagen . ".webp");
+            // Con eventos a cargo no se puede borrar: quedarían sin ponente
+            if(Evento::total('ponente_id', $ponente->id) > 0){
+                redirigir('/admin/ponentes?page=1&error=eventos');
             }
 
             $resultado = $ponente->eliminar();
             if($resultado){
-                header('Location: /admin/ponentes');
+                self::eliminarImagen($ponente->imagen);
+                redirigir('/admin/ponentes');
+            }
+        }
+    }
+
+    private static function eliminarImagen($imagen) {
+        foreach(['png', 'webp'] as $extension) {
+            $archivo = "../public/img/speakers/$imagen.$extension";
+            if(is_file($archivo)) {
+                unlink($archivo);
             }
         }
     }

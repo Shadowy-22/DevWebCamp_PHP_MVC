@@ -10,6 +10,9 @@ class Regalo extends ActiveRecord {
     public $id;
     public $nombre;
 
+    // Cuántas personas lo eligieron, no es una columna
+    public $total;
+
     public function __construct($args = [])
     {
         $this->id = $args['id'] ?? null;

@@ -9,7 +9,7 @@
             id="nombre"
             name="nombre"
             placeholder="Nombre Evento"
-            value="<?php echo $evento->nombre ?? ''; ?>"
+            value="<?php echo s($evento->nombre ?? ''); ?>"
         />
     </div>
 
@@ -21,7 +21,7 @@
             name="descripcion"
             placeholder="Descripción Evento"
             rows="8"
-        /><?php echo $evento->descripcion ?? ''; ?></textarea>
+        /><?php echo s($evento->descripcion ?? ''); ?></textarea>
     </div>
 
     <div class="formulario__campo">
@@ -33,7 +33,7 @@
         />
             <option value="" selected disabled>--Selectionar--</option>
             <?php foreach($categorias as $categoria): ?>
-                <option <?php echo ($evento->categoria_id === $categoria->id) ? 'selected' : ''; ?> value="<?php echo $categoria->id; ?>"><?php echo $categoria->nombre; ?></option>
+                <option <?php echo ($evento->categoria_id === $categoria->id) ? 'selected' : ''; ?> value="<?php echo s($categoria->id); ?>"><?php echo s($categoria->nombre); ?></option>
             <?php endforeach; ?>
         </select>
     </div>
@@ -44,19 +44,19 @@
         <div class="formulario__radio">
             <?php foreach($dias as $dia): ?>
                 <div>
-                    <label for="<?php echo strtolower($dia->nombre); ?>"><?php echo $dia->nombre; ?></label>
+                    <label for="<?php echo s(strtolower($dia->nombre)); ?>"><?php echo s($dia->nombre); ?></label>
                     <input 
                         type="radio"
-                        id="<?php echo strtolower($dia->nombre); ?>"
+                        id="<?php echo s(strtolower($dia->nombre)); ?>"
                         name="dia"
-                        value="<?php echo $dia->id; ?>"
+                        value="<?php echo s($dia->id); ?>"
                         <?php echo ($evento->dia_id === $dia->id ? 'checked' : ''); ?> 
                     >
                 </div>
             <?php endforeach; ?>
         </div>
 
-        <input type="hidden" name="dia_id" value="<?php echo $evento->dia_id; ?>">
+        <input type="hidden" name="dia_id" value="<?php echo s($evento->dia_id); ?>">
     </div>
 
     <div id="horas" class="formulario__campo">
@@ -64,11 +64,11 @@
 
         <ul id="horas" class="horas">
             <?php foreach($horas as $hora): ?>
-                <li data-hora-id="<?php echo $hora->id; ?>" class="horas__hora horas__hora--deshabilitada"><?php echo $hora->hora; ?></li>
+                <li data-hora-id="<?php echo s($hora->id); ?>" class="horas__hora horas__hora--deshabilitada"><?php echo s($hora->hora); ?></li>
             <?php endforeach; ?>
         </ul>
 
-        <input type="hidden" name="hora_id" value="<?php echo $evento->hora_id; ?>">
+        <input type="hidden" name="hora_id" value="<?php echo s($evento->hora_id); ?>">
     </div>
 </fieldset>
 
@@ -85,7 +85,7 @@
         />
         <ul id="listado-ponentes" class="listado-ponentes"></ul>
 
-        <input type="hidden" name="ponente_id" value="<?php echo $evento->ponente_id; ?>">
+        <input type="hidden" name="ponente_id" value="<?php echo s($evento->ponente_id); ?>">
     </div>
 
     <div class="formulario__campo">
@@ -97,7 +97,7 @@
             id="disponibles"
             placeholder="Ej. 20"
             name="disponibles"
-            value="<?php echo $evento->disponibles ?? ''; ?>"
+            value="<?php echo s($evento->disponibles ?? ''); ?>"
         />
     </div>
 

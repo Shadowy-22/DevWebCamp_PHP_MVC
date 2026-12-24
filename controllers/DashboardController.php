@@ -9,6 +9,7 @@ use Model\Registro;
 
 class DashboardController {
     public static function index(Router $router){
+        only_admin();
 
         // Obtener los ultimos registros
         $registros = Registro::get(5);

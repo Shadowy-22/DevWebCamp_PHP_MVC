@@ -7,8 +7,8 @@
         <p class="eventos__fecha">Viernes 6 de Octubre</p>
         <div class="eventos__listado slider swiper">
             <div class="swiper-wrapper">
-                <?php foreach($eventos['Conferencias']['Viernes'] as $evento): ?>
-                    <?php include __DIR__ . '../../templates/evento.php'; ?>
+                <?php foreach($eventos['Conferencias']['Viernes'] ?? [] as $evento): ?>
+                    <?php include __DIR__ . '/../templates/evento.php'; ?>
                 <?php endforeach; ?>
             </div>
 
@@ -20,8 +20,8 @@
 
         <div class="eventos__listado slider swiper">
             <div class="swiper-wrapper">
-                <?php foreach($eventos['Conferencias']['Sábado'] as $evento): ?>
-                    <?php include __DIR__ . '../../templates/evento.php'; ?>
+                <?php foreach($eventos['Conferencias']['Sábado'] ?? [] as $evento): ?>
+                    <?php include __DIR__ . '/../templates/evento.php'; ?>
                 <?php endforeach; ?>
             </div>
 
@@ -36,8 +36,8 @@
         
         <div class="eventos__listado slider swiper">
             <div class="swiper-wrapper">
-                <?php foreach($eventos['Workshops']['Viernes'] as $evento): ?>
-                    <?php include __DIR__ . '../../templates/evento.php'; ?>
+                <?php foreach($eventos['Workshops']['Viernes'] ?? [] as $evento): ?>
+                    <?php include __DIR__ . '/../templates/evento.php'; ?>
                 <?php endforeach; ?>
             </div>
 
@@ -49,8 +49,8 @@
 
         <div class="eventos__listado slider swiper">
             <div class="swiper-wrapper">
-                <?php foreach($eventos['Conferencias']['Sábado'] as $evento): ?>
-                    <?php include __DIR__ . '../../templates/evento.php'; ?>
+                <?php foreach($eventos['Workshops']['Sábado'] ?? [] as $evento): ?>
+                    <?php include __DIR__ . '/../templates/evento.php'; ?>
                 <?php endforeach; ?>
             </div>
 
